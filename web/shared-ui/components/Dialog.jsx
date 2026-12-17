@@ -1,4 +1,3 @@
-
 export default function Dialog({
   open,
   title,
@@ -18,10 +17,10 @@ export default function Dialog({
         role="dialog"
         aria-modal="true"
         aria-labelledby="dialog-title"
-        className="w-full max-w-lg rounded-xl bg-white p-6 shadow-xl"
+        className="w-full max-w-lg rounded-lg border border-zinc-200 bg-white p-6 shadow-lg"
       >
-        <div className="mb-4 flex items-center justify-between">
-          <h2 id="dialog-title" className="text-xl font-semibold">
+        <div className="mb-4 flex items-center justify-between border-b border-zinc-100 pb-3">
+          <h2 id="dialog-title" className="text-lg font-semibold text-zinc-900">
             {title}
           </h2>
 
@@ -29,13 +28,13 @@ export default function Dialog({
             type="button"
             onClick={onClose}
             aria-label="Close dialog"
-            className="text-2xl text-gray-500"
+            className="cursor-pointer rounded-md px-2 py-0.5 text-xl leading-none text-zinc-400 transition-colors hover:bg-zinc-100 hover:text-zinc-700"
           >
             &times;
           </button>
         </div>
 
-        {children}
+        <div className="text-sm text-zinc-600">{children}</div>
       </div>
     </div>
   );

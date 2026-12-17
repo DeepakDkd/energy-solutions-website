@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 
 import {
@@ -19,6 +18,7 @@ export default function Home() {
   const [success, setSuccess] = useState("");
   const [showOffer, setShowOffer] = useState(false);
   const [showInstallBanner, setShowInstallBanner] = useState(false);
+
   useEffect(() => {
     if (!homeData?.offers?.length) return;
 
@@ -42,6 +42,7 @@ export default function Home() {
       window.removeEventListener("scroll", handleScroll);
     };
   }, []);
+
   // Fetch homepage data
   useEffect(() => {
     const fetchHomeData = async () => {
@@ -86,91 +87,127 @@ export default function Home() {
   };
 
   if (loading) {
-    return <p className="p-8">Loading homepage...</p>;
+    return (
+      <div className="flex min-h-screen flex-col bg-white">
+        <Header />
+        <main className="mx-auto flex w-full max-w-6xl flex-1 items-center justify-center px-6 py-16">
+          <p className="text-sm text-zinc-500">Loading homepage...</p>
+        </main>
+        <Footer />
+      </div>
+    );
   }
 
   if (!homeData) {
-    return <p className="p-8 text-red-600">{error}</p>;
+    return (
+      <div className="flex min-h-screen flex-col bg-white">
+        <Header />
+        <main className="mx-auto flex w-full max-w-6xl flex-1 items-center justify-center px-6 py-16">
+          <p className="rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+            {error}
+          </p>
+        </main>
+        <Footer />
+      </div>
+    );
   }
 
   return (
-    <>
+    <div className="flex min-h-screen flex-col bg-white">
       <Header />
 
-      <main>
+      <main className="flex-1">
         {/* Banner */}
-        <section className="bg-green-800 px-6 py-20 text-white">
-          <div className="mx-auto max-w-7xl">
-            <h1 className="mb-4 text-4xl font-bold">
+        <section className="bg-green-900 px-6 py-16 text-white sm:py-20">
+          <div className="mx-auto max-w-6xl">
+            <h1 className="max-w-2xl text-3xl font-bold tracking-tight text-white sm:text-4xl">
               {homeData.banner.heading}
             </h1>
 
-            <p className="mb-6 max-w-2xl">
+            <p className="mt-4 max-w-2xl text-base leading-relaxed text-green-100 sm:text-lg">
               {homeData.banner.description}
             </p>
 
-            <Button onClick={() => {
-              window.location.href = homeData.banner.buttonLink;
-            }}>
-              {homeData.banner.buttonText}
-            </Button>
+            <div className="mt-8">
+              <Button
+                variant="light"
+                onClick={() => {
+                  window.location.href = homeData.banner.buttonLink;
+                }}
+              >
+                {homeData.banner.buttonText}
+              </Button>
+            </div>
           </div>
         </section>
 
         {/* Content sections */}
-        <section className="mx-auto max-w-7xl space-y-8 px-6 py-12">
-          {homeData.sections.map((section, index) => (
-            <div key={index}>
-              <h2 className="mb-3 text-2xl font-semibold">
-                {section.title}
-              </h2>
+        <section className="mx-auto max-w-6xl px-6 py-14 sm:py-16">
+          <div className="grid gap-6 md:grid-cols-2">
+            {homeData.sections.map((section, index) => (
+              <div
+                key={index}
+                className="rounded-lg border border-zinc-200 bg-white p-6"
+              >
+                <h2 className="text-lg font-semibold text-zinc-900">
+                  {section.title}
+                </h2>
 
-              <p className="text-gray-600">
-                {section.description}
-              </p>
-            </div>
-          ))}
+                <p className="mt-2 text-sm leading-relaxed text-zinc-600">
+                  {section.description}
+                </p>
+              </div>
+            ))}
+          </div>
         </section>
 
         {/* Enquiry Form */}
-        <section className="bg-gray-50 px-6 py-12">
-          <form
-            onSubmit={handleSubmit}
-            className="mx-auto max-w-xl space-y-5"
-          >
-            <h2 className="text-2xl font-bold">
+        <section className="border-t border-zinc-200 bg-zinc-50 px-6 py-14 sm:py-16">
+          <div className="mx-auto max-w-lg rounded-lg border border-zinc-200 bg-white p-6 sm:p-8">
+            <h2 className="text-xl font-semibold text-zinc-900">
               {homeData.enquiryForm.title}
             </h2>
 
-            {homeData.enquiryForm.fields.map((field) => (
-              <Input
-                key={field.name}
-                label={field.label}
-                name={field.name}
-                type={field.type === "textarea" ? "text" : field.type}
-                required={field.required}
-                placeholder={`Enter ${field.label}`}
-                value={formData[field.name] || ""}
-                onChange={handleChange}
-              />
-            ))}
+            <form onSubmit={handleSubmit} className="mt-6">
+              {homeData.enquiryForm.fields.map((field) => (
+                <Input
+                  key={field.name}
+                  label={field.label}
+                  name={field.name}
+                  type={field.type}
+                  required={field.required}
+                  placeholder={`Enter ${field.label}`}
+                  value={formData[field.name] || ""}
+                  onChange={handleChange}
+                />
+              ))}
 
-            {success && (
-              <p className="text-green-700">{success}</p>
-            )}
+              {success && (
+                <p className="mb-4 rounded-md border border-green-200 bg-green-50 px-3 py-2 text-sm text-green-800">
+                  {success}
+                </p>
+              )}
 
-            {error && (
-              <p className="text-red-600">{error}</p>
-            )}
+              {error && (
+                <p className="mb-4 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+                  {error}
+                </p>
+              )}
 
-            <Button type="submit" disabled={submitting}>
-              {submitting ? "Submitting..." : "Submit Enquiry"}
-            </Button>
-          </form>
+              <Button
+                type="submit"
+                disabled={submitting}
+                className="w-full sm:w-auto"
+              >
+                {submitting ? "Submitting..." : "Submit Enquiry"}
+              </Button>
+            </form>
+          </div>
         </section>
       </main>
 
       <Footer />
+
       {showOffer && (
         <Dialog
           open={showOffer}
@@ -178,33 +215,36 @@ export default function Home() {
           onClose={() => setShowOffer(false)}
         >
           {homeData.offers.map((offer, index) => (
-            <div key={index} className="mb-3">
-              <h3 className="font-semibold">{offer.title}</h3>
-              <p>{offer.description}</p>
+            <div key={index} className="mb-3 last:mb-0">
+              <h3 className="font-semibold text-zinc-900">{offer.title}</h3>
+              <p className="mt-1 text-zinc-600">{offer.description}</p>
             </div>
           ))}
         </Dialog>
       )}
-      {showInstallBanner && (
-  <div className="fixed bottom-4 left-4 right-4 z-40 rounded-lg bg-green-800 p-4 text-white shadow-lg">
-    <div className="flex items-center justify-between gap-3">
-      <div>
-        <h3 className="font-semibold">Install Our App</h3>
-        <p className="text-sm">
-          Get easy access to our energy solutions.
-        </p>
-      </div>
 
-      <button
-        onClick={() => setShowInstallBanner(false)}
-        className="text-xl"
-        aria-label="Close install banner"
-      >
-        &times;
-      </button>
+      {showInstallBanner && (
+        <div className="fixed bottom-4 left-4 right-4 z-40 rounded-lg border border-zinc-200 bg-white p-4 text-zinc-900 shadow-lg sm:left-auto sm:w-full sm:max-w-sm">
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <h3 className="text-sm font-semibold text-zinc-900">
+                Install Our App
+              </h3>
+              <p className="mt-0.5 text-xs text-zinc-600">
+                Get easy access to our energy solutions.
+              </p>
+            </div>
+
+            <button
+              onClick={() => setShowInstallBanner(false)}
+              className="cursor-pointer rounded p-1 text-lg leading-none text-zinc-400 transition-colors hover:bg-zinc-100 hover:text-zinc-700"
+              aria-label="Close install banner"
+            >
+              &times;
+            </button>
+          </div>
+        </div>
+      )}
     </div>
-  </div>
-)}
-    </>
   );
 }
